@@ -62,3 +62,17 @@ pip install -r 06_Code_and_Data/requirements.txt
 python 06_Code_and_Data/mw_roasting_analysis.py          # all statistics, Tables 1–6, Tables S1–S4, Figures 1–6
 python 06_Code_and_Data/gcms_curation.py <GCMS_root>    # 259 curated features (Table S5), Figure S1
 ```
+
+## Revision 1 (November 2026)
+
+* `mw_roasting_analysis.py` now ends with a **REVISION 1 ANALYSES** block that writes:
+  * `Table_S7_efficiency_sensitivity.csv` – apparent efficiency vs emissivity (0.85–0.98), bean-temperature offset (±30 °C), worst case and latent-term lower bound; break-even MW temperature shift printed to the console;
+  * `Table_residual_moisture_requirement.csv` – retained water needed to explain the roast-loss gap;
+  * `Table_S8_dry_solid_bioactives.csv` / `Table_S8_dry_solid_anova.csv` – bioactives per g brew dry matter;
+  * `Table_S4b_TOPSIS_volatile_cost.csv` – TOPSIS with TSVI or phenols + pyridines as an additional cost;
+  * `Table_unrounded_percentages.csv` – MW vs HA percentage differences from unrounded means;
+  * `Table4_full_classes.csv` – full class composition (columns sum to 100%).
+* Figures follow the revised numbering (Fig. 2–7); Fig. 1 (roasting systems) is drawn by `fig_roasters.py`
+  (`python3 fig_roasters.py images/MW_roaster.jpg images/HA_roaster.jpg`).
+* Revision 1 additions also include a sensible-heat-only efficiency (Table S7) and TOPSIS scenarios without the GC-MS-derived criterion H′ (Table S4).
+* TOPSIS scenarios with energy per kg of green coffee (SECgreen) instead of SECr and without roast loss, with and without H′ (Table S4).

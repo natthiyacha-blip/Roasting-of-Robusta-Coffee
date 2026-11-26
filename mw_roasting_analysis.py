@@ -658,7 +658,7 @@ for d in "LMD":
     sav = (1 - mean.loc["MW-" + d, "SEC_r"] / mean.loc["HA-" + d, "SEC_r"]) * 100
     axs[1, 0].text(xpos[d], mean.loc["HA-" + d, "SEC_r"] + 1.05, f"MW −{sav:.0f}%", ha="center", fontsize=7.5, color=INK, fontweight="bold")
 axs[0, 0].legend(loc="upper left", fontsize=8)
-fig.tight_layout(); save_elsevier(fig, "Fig1_process_energy", 190); plt.close(fig)
+fig.tight_layout(); save_elsevier(fig, "Fig2_process_energy", 190); plt.close(fig)
 
 # Fig. 2 – iso-chromatic decoupling
 fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.2), gridspec_kw={"width_ratios": [1.15, 1]})
@@ -689,7 +689,7 @@ ax.axvline(0, color=GRID, lw=1, zorder=0); ax.set_yticks(yt); ax.set_yticklabels
 ax.set_xlabel("MW − HA difference (90% CI)"); ax.spines["left"].set_visible(False); ax.tick_params(axis="y", length=0)
 ax.set_xlim(-3.3, 3.3); panel(ax, "(b)")
 ax.text(0.5, -0.30, "Filled = equivalent (TOST p < 0.05); vertical ticks = equivalence bounds", transform=ax.transAxes, ha="center", fontsize=7, color=INK2)
-fig.tight_layout(); save_elsevier(fig, "Fig2_colour_equivalence_offset", 190); plt.close(fig)
+fig.tight_layout(); save_elsevier(fig, "Fig3_colour_equivalence_offset", 190); plt.close(fig)
 
 # Fig. 3 – bioactives (brew basis)
 fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.8))
@@ -697,7 +697,7 @@ for ax, v, yl, tag in zip(axs, ["caffeine", "TPC", "DPPH"],
         ["Caffeine (mg kg$^{-1}$ brew)", "TPC (mg GAE g$^{-1}$ brew)", "DPPH (mg VCE g$^{-1}$ brew)"], "abc"):
     ax.set_ylim(0, df.groupby("cond")[v].mean().max() * 1.22); bars(ax, v, yl); panel(ax, f"({tag})")
 axs[0].legend(loc="upper left", fontsize=7.5)
-fig.tight_layout(); save_elsevier(fig, "Fig3_bioactives", 190); plt.close(fig)
+fig.tight_layout(); save_elsevier(fig, "Fig4_bioactives", 190); plt.close(fig)
 
 # Fig. 4 – volatile class composition + log2 fold change
 order_cls = cls_pct.mean(axis=1).sort_values(ascending=False).index.tolist()
@@ -720,7 +720,7 @@ for i in range(fc.shape[0]):
 cb = fig.colorbar(im, ax=ax, fraction=0.05, pad=0.03); cb.set_label("log$_2$(MW/HA)", fontsize=8); cb.outline.set_visible(False)
 for s_ in ax.spines.values(): s_.set_visible(False)
 ax.text(-0.75, 1.04, "(b)", transform=ax.transAxes, fontsize=9, fontweight="bold")
-fig.tight_layout(); save_elsevier(fig, "Fig4_volatile_classes", 190); plt.close(fig)
+fig.tight_layout(); save_elsevier(fig, "Fig5_volatile_classes", 190); plt.close(fig)
 
 # Fig. 5 – clustered heatmap of 30 most abundant aligned features (row z-score of log area)
 top = rel.assign(t=rel.sum(axis=1)).sort_values("t", ascending=False).head(30).drop(columns="t")
@@ -734,7 +734,7 @@ ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels, fontsize=7)
 for s_ in ax.spines.values(): s_.set_visible(False)
 ax.axvline(2.5, color="white", lw=3)
 cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02); cb.set_label("Row z-score of log$_{10}$ relative area", fontsize=8); cb.outline.set_visible(False)
-fig.tight_layout(); save_elsevier(fig, "Fig5_volatile_heatmap", 140); plt.close(fig)
+fig.tight_layout(); save_elsevier(fig, "Fig6_volatile_heatmap", 140); plt.close(fig)
 
 # Fig. 6 – MFA fusion (scores + correlation circle) and TOPSIS robustness
 fig = plt.figure(figsize=(7.48, 7.4))
@@ -787,7 +787,7 @@ for i, c in enumerate(ordc):
 ax.set_yticks(range(len(ordc))); ax.set_yticklabels(ordc); ax.set_xlabel("Rank acceptability (%)")
 ax.set_xlim(0, 112); ax.set_xticks([0, 25, 50, 75, 100])
 ax.legend(ncol=6, fontsize=7, bbox_to_anchor=(0.45, -0.22), loc="upper center", handlelength=1); ax.text(-0.09, 1.04, "(c)", transform=ax.transAxes, fontsize=9, fontweight="bold", color=INK)
-fig.tight_layout(); save_elsevier(fig, "Fig6_fusion_topsis", 190); plt.close(fig)
+fig.tight_layout(); save_elsevier(fig, "Fig7_fusion_topsis", 190); plt.close(fig)
 
 # Fig. S1 – TIC overlay (optional; only if Agilent tic_back.csv files are supplied)
 print("\n=== KEY RESULTS ===")
@@ -798,3 +798,133 @@ print(div.round(3).to_string()); print(pd.DataFrame(overlap).round(2).to_string(
 print("MFA explained:", expl[:3].round(1)); print(scores.round(2).to_string()); print(corr.round(2).to_string())
 print("entropy weights:", dict(zip(crit.columns, w_ent.round(3)))); print(topsis_tab.round(3).to_string())
 print(f"\nAll outputs written to ./{OUT}/")
+
+# =============================================================================
+# REVISION 1 ANALYSES (reviewer requests, IFSET-D-26-03982)
+# Figure numbering follows the revised manuscript: Fig. 1 (roasting systems) is drawn by fig_roasters.py
+# =============================================================================
+print("\n=== REVISION 1 ANALYSES ===")
+rev = {}
+# (R2.3) Efficiency sensitivity to the bean temperature used in Eq. (4)
+#  (a) emissivity: the MLX90640 (MW roaster only) was run at its default emissivity (0.95). For a broadband thermopile the
+#      object temperature scales approximately as T_obj^4 = T_bg^4 + (eps_set/eps_true)(T_read^4 - T_bg^4).
+T_BG = 25.0 + 273.15
+def eps_correct(T_read, eps_true, eps_set=0.95):
+    Tk = T_read + 273.15
+    return (T_BG ** 4 + (eps_set / eps_true) * (Tk ** 4 - T_BG ** 4)) ** 0.25 - 273.15
+def eta_of(Tend_series):
+    return ((M0 / 1000) * CP * (Tend_series - df.T0) + df.Ql) / (df.kWh * 3600) * 100
+eps_rows = []
+for eps in (0.85, 0.90, 0.95, 0.98):
+    Tt = pd.Series(np.where(df.roaster == "MW", eps_correct(df.Tend, eps), df.Tend), index=df.index)   # IR array used on the MW roaster only
+    e_ = eta_of(Tt).groupby(df.cond).mean()
+    for c in CONDS: eps_rows.append({"scenario": f"emissivity {eps:.2f}", "cond": c, "Tend_used": Tt.groupby(df.cond).mean()[c], "eta": e_[c]})
+#  (b) surface-core offset: the mean bean temperature differs from the IR surface reading by dT, applied
+#      separately to each roaster (MW core possibly hotter: dT_MW >= 0; HA core cooler: dT_HA <= 0)
+off_rows = []
+for dT in (-30, -20, -10, 0, 10, 20, 30):
+    e_ = eta_of(df.Tend + dT).groupby(df.cond).mean()
+    for c in CONDS: off_rows.append({"scenario": f"offset {dT:+d} C", "cond": c, "Tend_used": np.nan, "eta": e_[c]})
+#  (c) worst case for the MW advantage: MW bean temperature 30 C lower and HA 30 C higher than read
+wc = eta_of(df.Tend + np.where(df.roaster == "MW", -30, 30)).groupby(df.cond).mean()
+for c in CONDS: off_rows.append({"scenario": "worst case (MW -30, HA +30 C)", "cond": c, "Tend_used": np.nan, "eta": wc[c]})
+#  (d) latent term restricted to the maximum green-bean moisture (<= 12 g per 100 g): alternative estimate of the latent term
+GREEN_MOIST_MAX = 12.0                                         # stated maximum moisture of the green beans, g per 100 g
+Ql_low = (np.minimum(df.RL, GREEN_MOIST_MAX) / 100 * M0 / 1000) * HFG
+lb = (((M0 / 1000) * CP * (df.Tend - df.T0) + Ql_low) / (df.kWh * 3600) * 100).groupby(df.cond).mean()
+for c in CONDS: off_rows.append({"scenario": "latent term capped at 12% moisture", "cond": c, "Tend_used": np.nan, "eta": lb[c]})
+#  (e) sensible heat only (no latent term; independent of how roast loss is partitioned)
+eta_sens = ((M0 / 1000) * CP * (df.Tend - df.T0) / (df.kWh * 3600) * 100).groupby(df.cond).mean()
+for c in CONDS: off_rows.append({"scenario": "sensible heat only", "cond": c, "Tend_used": np.nan, "eta": eta_sens[c]})
+ETA_S = pd.DataFrame(eps_rows + off_rows)
+ETA_W = ETA_S.pivot(index="scenario", columns="cond", values="eta")[CONDS]
+for d in "LMD": ETA_W[f"MW/HA {d}"] = ETA_W[f"MW-{d}"] / ETA_W[f"HA-{d}"]
+ETA_W.to_csv(f"{OUT}/Table_S7_efficiency_sensitivity.csv"); print(ETA_W.round(2).to_string())
+#  break-even: uniform shift of the MW bean temperature (HA unchanged) that would equalise eta
+from scipy.optimize import brentq
+be = {}
+for d in "LMD":
+    mw = df.cond == f"MW-{d}"; ha_eta = df.eta[df.cond == f"HA-{d}"].mean()
+    f_ = lambda s: (((M0 / 1000) * CP * (df.Tend[mw] + s - df.T0[mw]) + df.Ql[mw]) / (df.kWh[mw] * 3600) * 100).mean() - ha_eta
+    be[d] = brentq(f_, -400, 100)
+print("MW temperature shift (C) needed to erase the efficiency advantage:", {k: round(v, 1) for k, v in be.items()})
+rev["eta_breakeven"] = be
+
+# (R1.5) Residual moisture that would be needed to explain the roast-loss gap at matched colour
+rm = []
+for d in "LMD":
+    dRL = mean.loc[f"HA-{d}", "RL"] - mean.loc[f"MW-{d}", "RL"]
+    rm.append({"degree": d, "dRL_pp_green": dRL, "extra_water_g_per_100g_roasted_MW": dRL / mean.loc[f"MW-{d}", "mass"] * 100,
+               "share_of_max_initial_water_(12%)": dRL / GREEN_MOIST_MAX * 100})
+RM = pd.DataFrame(rm); RM.to_csv(f"{OUT}/Table_residual_moisture_requirement.csv", index=False); print(RM.round(2).to_string())
+
+# (R2.4) Dry-solid normalisation of brew bioactives (brew dry matter = 100 - brew moisture, g 100 g-1)
+df["DM"] = 100 - df.moist
+df["caffeine_ds"] = df.caffeine / 1000 / (df.DM / 100)                 # mg g-1 brew dry matter
+df["TPC_ds"] = df.TPC / (df.DM / 100)                                   # mg GAE g-1 brew dry matter
+df["DPPH_ds"] = df.DPPH / (df.DM / 100)                                 # mg VCE g-1 brew dry matter
+ds_rows, ds_an = [], []
+for v in ["DM", "caffeine_ds", "TPC_ds", "DPPH_ds"]:
+    m_ = smf.ols(f"{v} ~ C(roaster) * C(degree)", data=df).fit(); a_ = anova_lm(m_, typ=2)
+    for term in ["C(roaster)", "C(degree)", "C(roaster):C(degree)"]:
+        ds_an.append({"var": v, "term": term, "F": a_.loc[term, "F"], "p": a_.loc[term, "PR(>F)"]})
+    g_ = df.groupby("cond")[v]; L_ = cld(df[["cond", v]], v)
+    for c in CONDS: ds_rows.append({"var": v, "cond": c, "mean": g_.mean()[c], "sd": g_.std()[c], "letter": L_[c]})
+DS = pd.DataFrame(ds_rows); DSA = pd.DataFrame(ds_an)
+DS.to_csv(f"{OUT}/Table_S8_dry_solid_bioactives.csv", index=False); DSA.to_csv(f"{OUT}/Table_S8_dry_solid_anova.csv", index=False)
+print(DS.pivot(index="cond", columns="var", values="mean").round(3).to_string()); print(DSA.round(4).to_string())
+for v in ["TPC_ds", "DPPH_ds", "caffeine_ds"]:
+    mm = DS[DS["var"] == v].set_index("cond")["mean"]
+    print(v, "MW/HA-1 (%):", {d: round((mm[f'MW-{d}'] / mm[f'HA-{d}'] - 1) * 100, 1) for d in "LMD"})
+
+# (R2.5) TOPSIS with potential volatile penalties (TSVI or phenols + pyridines) as an additional cost criterion
+vol_cost = {"TSVI as cost": TSVI.loc[CONDS].values,
+            "phenols + pyridines (%) as cost": cls_pct.loc[["Phenols", "Pyridines"]].sum()[CONDS].values}
+ts2 = []
+for name, vc in vol_cost.items():
+    for rlname, ben_rl in (("RL cost", False), ("RL benefit", True)):
+        Xm = np.column_stack([X, vc]); ben = np.array([False, ben_rl, True, True, True, False])
+        w_ = entw(Xm); cc_ = topsis_set(Xm, ben, w_); rk = (-cc_).argsort().argsort() + 1
+        mc_ = np.array([topsis_set(Xm, ben, ww) for ww in rng.dirichlet(np.ones(Xm.shape[1]), NDIR)])
+        first = (mc_.argmax(1)[:, None] == np.arange(6)).mean(0)
+        for i, c in enumerate(CONDS):
+            ts2.append({"criteria_set": f"{name}; {rlname}", "cond": c, "w_volatile": w_[-1], "C_entropy": cc_[i],
+                        "rank_entropy": rk[i], "P_rank1": first[i]})
+# (R2.4/R2.5) scenario without any GC-MS-derived criterion: SEC_r, RL (cost or benefit), TPC, DPPH
+Xn = X[:, :4]
+for rlname, ben_rl in (("RL cost", False), ("RL benefit", True)):
+    ben = np.array([False, ben_rl, True, True]); w_ = entw(Xn); cc_ = topsis_set(Xn, ben, w_); rk = (-cc_).argsort().argsort() + 1
+    mc_ = np.array([topsis_set(Xn, ben, ww) for ww in rng.dirichlet(np.ones(4), NDIR)])
+    first = (mc_.argmax(1)[:, None] == np.arange(6)).mean(0)
+    for i, c in enumerate(CONDS):
+        ts2.append({"criteria_set": f"no GC-MS criterion; {rlname}", "cond": c, "w_volatile": np.nan, "C_entropy": cc_[i],
+                    "rank_entropy": rk[i], "P_rank1": first[i]})
+# (R1.5/R2.5) green-mass energy basis without roast loss: SEC_g (cost), TPC, DPPH (+/- H')
+secg = mean.loc[CONDS, "SEC_g"].values
+for name, Xg in (("SECgreen; no RL", np.column_stack([secg, X[:, 2], X[:, 3], X[:, 4]])),
+                 ("SECgreen; no RL or GC-MS", np.column_stack([secg, X[:, 2], X[:, 3]]))):
+    ben = np.array([False] + [True] * (Xg.shape[1] - 1)); w_ = entw(Xg); cc_ = topsis_set(Xg, ben, w_); rk = (-cc_).argsort().argsort() + 1
+    mc_ = np.array([topsis_set(Xg, ben, ww) for ww in rng.dirichlet(np.ones(Xg.shape[1]), NDIR)])
+    first = (mc_.argmax(1)[:, None] == np.arange(6)).mean(0)
+    print(name, "entropy weights:", np.round(w_, 3))
+    for i, c in enumerate(CONDS):
+        ts2.append({"criteria_set": name, "cond": c, "w_volatile": np.nan, "C_entropy": cc_[i], "rank_entropy": rk[i], "P_rank1": first[i]})
+TS2 = pd.DataFrame(ts2); TS2.to_csv(f"{OUT}/Table_S4b_TOPSIS_volatile_cost.csv", index=False)
+print(TS2.pivot(index="cond", columns="criteria_set", values="rank_entropy"))
+print(TS2.pivot(index="cond", columns="criteria_set", values="P_rank1").round(3))
+print(TS2.groupby("criteria_set").w_volatile.first().round(3))
+print("P(HA ranked first) by set:", TS2[TS2.cond.str.startswith("HA")].groupby("criteria_set").P_rank1.sum().round(3).to_dict())
+
+# (R2.6) Percentages recalculated from unrounded means
+pc = {}
+for v in ["SEC_r", "kWh", "time", "HR", "P", "TPC", "DPPH", "caffeine", "eta", "CO2_r"]:
+    pc[v] = {d: (mean.loc[f"MW-{d}", v] / mean.loc[f"HA-{d}", v] - 1) * 100 for d in "LMD"}
+PC = pd.DataFrame(pc).T; PC.to_csv(f"{OUT}/Table_unrounded_percentages.csv"); print(PC.round(2).to_string())
+print("avoided CO2 (kg/kg) at 0.4999:", {d: round((mean.loc[f'HA-{d}', 'SEC_r'] - mean.loc[f'MW-{d}', 'SEC_r']) * 0.4999, 3) for d in "LMD"})
+print("TPC MW-L vs HA-L %:", round((mean.loc['MW-L','TPC']/mean.loc['HA-L','TPC']-1)*100,1))
+
+# (R2.7) Full class table summing to 100% (Table 4 revision)
+grp = {"Alcohols": "Alcohols", "Pyranones & lactones": "Pyranones & lactones", "Other N-compounds": "Other N-compounds",
+       "Sulfur compounds": "Sulfur compounds", "Esters": "Others", "Hydrocarbons": "Others", "Others": "Others"}
+full = cls_pct.copy(); full.index = [grp.get(i, i) for i in full.index]; full = full.groupby(level=0).sum()
+full.to_csv(f"{OUT}/Table4_full_classes.csv"); print(full.round(2).to_string()); print("column sums:", full.sum().round(2).to_dict())
